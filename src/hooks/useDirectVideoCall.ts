@@ -261,7 +261,7 @@ export function useDirectVideoCall(userId: string, userType: 'student' | 'teache
   }, [userId, toast, startCallTimer]);
 
   // قبول المكالمة (للمعلم)
-  const acceptCall = useCallback(async (call: CallOffer) => {
+  const acceptCall = useCallback(async (call: CallOffer, permissionAlreadyGranted?: boolean) => {
     try {
       console.log('✅ Accepting call:', call.id);
       
@@ -312,7 +312,15 @@ export function useDirectVideoCall(userId: string, userType: 'student' | 'teache
 
       // قبول المكالمة مع معالجة أخطاء الإذن
       try {
-        await webrtcCall.acceptCall(userId);
+        console.log('🔍 Permission already granted:', permissionAlreadyGranted);
+
+        if (permissionAlreadyGranted) {
+          // الإذن تم منحه بالفعل، تجاوز طلب الإذن في WebRTC
+          await webrtcCall.acceptCallWithPermission(userId);
+        } else {
+          // طلب الإذن كالمعتاد
+          await webrtcCall.acceptCall(userId);
+        }
 
         // عرض الفيديو المحلي
         const localStream = webrtcCall.getLocalStream();
@@ -322,19 +330,28 @@ export function useDirectVideoCall(userId: string, userType: 'student' | 'teache
       } catch (permissionError: any) {
         console.error('❌ Permission error:', permissionError);
 
-        // عرض رسالة واضحة للمستخدم
-        toast({
-          title: "🚫 مطلوب إذن الكاميرا والميكروفون",
-          description: "يرجى السماح للكاميرا والميكروفون في المتصفح ثم المحاولة مرة أخرى",
-          variant: "destructive",
-          duration: 8000,
-        });
+        // عرض رسالة واضحة للمستخدم فقط إذا لم يكن الإذن ممنوح مسبقاً
+        if (!permissionAlreadyGranted) {
+          toast({
+            title: "🚫 مطلوب إذن الكاميرا والميكروفون",
+            description: "يرجى السماح للكاميرا والميكروفون في المتصفح ثم المحاولة مرة أخرى",
+            variant: "destructive",
+            duration: 8000,
+          });
+        } else {
+          toast({
+            title: "❌ خطأ في المكالمة",
+            description: "حدث خطأ أثناء بدء المكالمة، يرجى المحاولة مرة أخرى",
+            variant: "destructive",
+            duration: 5000,
+          });
+        }
 
         // إعادة تعيين الحالة
         setCallState(prev => ({
           ...prev,
           isConnecting: false,
-          error: permissionError.message || 'فشل في الحصول على إذن الكاميرا'
+          error: permissionError.message || 'فشل في بدء المكالمة'
         }));
 
         return; // إيقاف العملية

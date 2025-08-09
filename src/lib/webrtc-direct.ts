@@ -168,6 +168,30 @@ export class DirectWebRTCCall {
     }
   }
 
+  // قبول المكالمة مع الإذن الممنوح مسبقاً (للمعلم)
+  async acceptCallWithPermission(teacherId: string): Promise<void> {
+    try {
+      console.log('✅ Accepting call with pre-granted permission...');
+
+      // طلب الإذن مرة أخرى (لكن يجب أن يكون ممنوح بالفعل)
+      try {
+        this.localStream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: true
+        });
+        console.log('🎥 Camera and microphone access confirmed');
+      } catch (permissionError) {
+        console.error('❌ Unexpected permission error:', permissionError);
+        throw new Error('خطأ غير متوقع في الوصول للكاميرا');
+      }
+
+      await this.processCallAcceptance(teacherId);
+    } catch (error) {
+      console.error('❌ Accept call with permission failed:', error);
+      throw error;
+    }
+  }
+
   // قبول المكالمة (للمعلم)
   async acceptCall(teacherId: string): Promise<void> {
     try {
@@ -184,6 +208,20 @@ export class DirectWebRTCCall {
         console.error('❌ Camera/microphone permission denied:', permissionError);
         throw new Error('يرجى السماح للكاميرا والميكروفون للمتابعة');
       }
+
+      await this.processCallAcceptance(teacherId);
+    } catch (error) {
+      console.error('❌ Accept call failed:', error);
+      throw error;
+    }
+  }
+
+  // معالجة قبول المكالمة (مشتركة)
+  private async processCallAcceptance(teacherId: string): Promise<void> {
+    try {
+      // إنشاء peer connection
+      this.peerConnection = new RTCPeerConnection(this.config);
+      this.setupPeerConnection();
 
       // إضافة المسارات للـ peer connection
       this.localStream.getTracks().forEach(track => {

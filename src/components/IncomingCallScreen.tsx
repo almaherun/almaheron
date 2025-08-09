@@ -8,8 +8,8 @@ interface IncomingCallScreenProps {
   callerName: string;
   callerImage?: string;
   callerTitle?: string;
-  onAcceptAudio: () => void;
-  onAcceptVideo: () => void;
+  onAcceptAudio: (permissionAlreadyGranted?: boolean) => void;
+  onAcceptVideo: (permissionAlreadyGranted?: boolean) => void;
   onReject: () => void;
   isVisible: boolean;
 }
@@ -303,7 +303,7 @@ export default function IncomingCallScreen({
           <motion.button
             whileHover={{ scale: permissionGranted ? 1.1 : 1 }}
             whileTap={{ scale: permissionGranted ? 0.95 : 1 }}
-            onClick={permissionGranted ? onAcceptAudio : requestPermissions}
+            onClick={permissionGranted ? () => onAcceptAudio(true) : requestPermissions}
             disabled={!permissionGranted}
             className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-colors ${
               permissionGranted
@@ -318,7 +318,7 @@ export default function IncomingCallScreen({
           <motion.button
             whileHover={{ scale: permissionGranted ? 1.1 : 1 }}
             whileTap={{ scale: permissionGranted ? 0.95 : 1 }}
-            onClick={permissionGranted ? onAcceptVideo : requestPermissions}
+            onClick={permissionGranted ? () => onAcceptVideo(true) : requestPermissions}
             disabled={!permissionGranted}
             className={`w-16 h-16 rounded-full flex items-center justify-center shadow-lg transition-colors ${
               permissionGranted

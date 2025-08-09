@@ -105,8 +105,8 @@ export default function ProfessionalVideoCall({
         callerName={incomingCall.studentName}
         callerImage={undefined} // يمكن إضافة صورة الطالب لاحقاً
         callerTitle="طالب تحفيظ القرآن الكريم"
-        onAcceptAudio={() => acceptCall(incomingCall)}
-        onAcceptVideo={() => acceptCall(incomingCall)}
+        onAcceptAudio={(permissionGranted) => acceptCall(incomingCall, permissionGranted)}
+        onAcceptVideo={(permissionGranted) => acceptCall(incomingCall, permissionGranted)}
         onReject={() => rejectCall(incomingCall)}
         isVisible={true}
       />
