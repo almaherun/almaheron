@@ -119,6 +119,10 @@ export function useDirectVideoCall(userId: string, userType: 'student' | 'teache
           studentId: data.studentId,
           teacherId: data.teacherId,
           teacherName: data.teacherName,
+          currentUserId: userId,
+          userType: userType,
+          isForMe: isForMe,
+          teacherName: data.teacherName,
           status: data.status,
           isForMe: isForMe,
           myUserId: userId,
@@ -217,6 +221,13 @@ export function useDirectVideoCall(userId: string, userType: 'student' | 'teache
       };
 
       // بدء المكالمة مع تمرير معرف المعلم
+      console.log('🎯 Starting call with data:', {
+        studentName,
+        teacherName,
+        teacherId,
+        studentId: userId
+      });
+
       await webrtcCall.startCall(studentName, teacherName, teacherId);
 
       // عرض الفيديو المحلي

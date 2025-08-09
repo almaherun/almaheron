@@ -182,12 +182,22 @@ export default function TeacherDashboardPage() {
                 </CardHeader>
                 <CardContent>
                     {teacher && (
-                        <ProfessionalVideoCall
-                            userId={teacher.id}
-                            userType="teacher"
-                            userName={teacher.name}
-                            currentSurah="سورة البقرة"
-                        />
+                        <>
+                            {/* تشخيص معرف المعلم */}
+                            {console.log('🎯 Teacher data for calls:', {
+                                teacherId: teacher.id,
+                                teacherUid: teacher.uid,
+                                teacherName: teacher.name,
+                                fullTeacherData: teacher
+                            })}
+
+                            <ProfessionalVideoCall
+                                userId={teacher.id}
+                                userType="teacher"
+                                userName={teacher.name}
+                                currentSurah="سورة البقرة"
+                            />
+                        </>
                     )}
                 </CardContent>
             </Card>

@@ -159,7 +159,10 @@ export default function TeacherProfilePage() {
                             {console.log('🎯 Teacher data for call:', {
                                 teacherId: teacher.uid,
                                 teacherName: teacher.name,
-                                fullTeacherData: teacher
+                                studentId: student.id,
+                                studentUid: student.uid,
+                                fullTeacherData: teacher,
+                                fullStudentData: student
                             })}
 
                             <ProfessionalVideoCall
