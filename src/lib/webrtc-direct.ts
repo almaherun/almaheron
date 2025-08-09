@@ -41,6 +41,7 @@ export class DirectWebRTCCall {
   private userId: string;
   private userType: 'student' | 'teacher';
   private isInitiator: boolean;
+  private config: RTCConfiguration;
 
   // Callbacks
   public onRemoteStream?: (stream: MediaStream) => void;
@@ -58,8 +59,8 @@ export class DirectWebRTCCall {
   ];
 
   constructor(
-    callId: string, 
-    userId: string, 
+    callId: string,
+    userId: string,
     userType: 'student' | 'teacher',
     isInitiator: boolean = false
   ) {
@@ -68,10 +69,13 @@ export class DirectWebRTCCall {
     this.userType = userType;
     this.isInitiator = isInitiator;
 
-    // إنشاء RTCPeerConnection
-    this.peerConnection = new RTCPeerConnection({
+    // تهيئة إعدادات WebRTC
+    this.config = {
       iceServers: this.iceServers
-    });
+    };
+
+    // إنشاء RTCPeerConnection
+    this.peerConnection = new RTCPeerConnection(this.config);
 
     this.setupPeerConnection();
   }
@@ -224,9 +228,11 @@ export class DirectWebRTCCall {
       this.setupPeerConnection();
 
       // إضافة المسارات للـ peer connection
-      this.localStream.getTracks().forEach(track => {
-        this.peerConnection.addTrack(track, this.localStream!);
-      });
+      if (this.localStream) {
+        this.localStream.getTracks().forEach(track => {
+          this.peerConnection.addTrack(track, this.localStream!);
+        });
+      }
 
       // الحصول على الـ offer من Firebase
       const callDoc = await getDoc(doc(db, 'webrtc_calls', this.callId));
