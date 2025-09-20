@@ -181,10 +181,35 @@ service cloud.firestore {
         || (isAuthenticated() && resource.data.senderId == request.auth.uid);
     }
 
-    // قواعد طلبات المكالمات Agora.io
-    match /agora_call_requests/{requestId} {
-      // السماح الكامل للمستخدمين المصادقين (مؤقتاً لحل مشكلة التحميل)
-      allow read, write, create, update, delete: if isAuthenticated();
+    // قواعد مكالمات WebRTC
+    match /webrtc_calls/{callId} {
+      // القراءة: الطالب أو المعلم المشارك في المكالمة
+      allow read: if isAuthenticated() &&
+                      (resource.data.studentId == request.auth.uid ||
+                       resource.data.teacherId == request.auth.uid);
+
+      // الإنشاء: الطالب فقط، ويجب أن يكون هو صاحب الطلب
+      allow create: if isStudent() && request.resource.data.studentId == request.auth.uid;
+
+      // التحديث: الطالب صاحب المكالمة (لإنهائها) أو المعلم المستهدف (لقبولها)
+      allow update: if (isStudent() && resource.data.studentId == request.auth.uid) ||
+                       (isTeacher() && resource.data.teacherId == request.auth.uid);
+
+      // الحذف: الطالب أو المعلم المشارك
+      allow delete: if isAuthenticated() &&
+                       (resource.data.studentId == request.auth.uid ||
+                        resource.data.teacherId == request.auth.uid);
+    }
+
+    // قواعد مرشحي ICE
+    match /ice_candidates/{candidateId} {
+        allow read, delete: if isAuthenticated() &&
+            (get(/databases/$(database)/documents/webrtc_calls/$(resource.data.callId)).data.studentId == request.auth.uid ||
+             get(/databases/$(database)/documents/webrtc_calls/$(resource.data.callId)).data.teacherId == request.auth.uid);
+
+        allow create: if isAuthenticated() &&
+            (get(/databases/$(database)/documents/webrtc_calls/$(request.resource.data.callId)).data.studentId == request.auth.uid ||
+             get(/databases/$(database)/documents/webrtc_calls/$(request.resource.data.callId)).data.teacherId == request.auth.uid);
     }
     
     // منع الوصول لأي مجموعات أخرى

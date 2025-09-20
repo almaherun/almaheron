@@ -16,13 +16,10 @@ interface CallRequest {
   studentName: string;
   teacherId: string;
   teacherName: string;
-  status: string;
-  callType: string;
+  status: 'pending' | 'answered' | 'connected' | 'ended';
   createdAt: any;
-  expiresAt: any;
-  senderId?: string;
-  senderName?: string;
-  senderType?: string;
+  offer?: any;
+  answer?: any;
 }
 
 interface DiagnosticInfo {
@@ -99,7 +96,7 @@ export default function CallDebugPage() {
   // جلب جميع المكالمات
   useEffect(() => {
     const unsubscribeAll = onSnapshot(
-      query(collection(db, 'agora_call_requests'), orderBy('createdAt', 'desc'), limit(20)),
+      query(collection(db, 'webrtc_calls'), orderBy('createdAt', 'desc'), limit(20)),
       (snapshot) => {
         const calls: CallRequest[] = [];
         snapshot.forEach((doc) => {
@@ -122,7 +119,7 @@ export default function CallDebugPage() {
     const fieldToQuery = userData.type === 'teacher' ? 'teacherId' : 'studentId';
     const unsubscribeMy = onSnapshot(
       query(
-        collection(db, 'agora_call_requests'),
+        collection(db, 'webrtc_calls'),
         where(fieldToQuery, '==', userData.id),
         orderBy('createdAt', 'desc'),
         limit(10)
@@ -286,14 +283,13 @@ export default function CallDebugPage() {
                       <Badge className={getStatusColor(call.status)}>
                         {getStatusText(call.status)}
                       </Badge>
-                      <Badge variant="outline">{call.callType}</Badge>
                     </div>
                     <span className="text-xs text-muted-foreground">
                       {call.createdAt?.toDate?.()?.toLocaleString('ar-EG') || 'غير محدد'}
                     </span>
                   </div>
                   <div className="text-sm space-y-1">
-                    <p><strong>من:</strong> {call.senderName || call.studentName}</p>
+                    <p><strong>من:</strong> {call.studentName}</p>
                     <p><strong>إلى:</strong> {call.teacherName}</p>
                     <p><strong>Student ID:</strong> {call.studentId}</p>
                     <p><strong>Teacher ID:</strong> {call.teacherId}</p>
@@ -325,14 +321,13 @@ export default function CallDebugPage() {
                       <Badge className={getStatusColor(call.status)}>
                         {getStatusText(call.status)}
                       </Badge>
-                      <Badge variant="outline">{call.callType}</Badge>
                     </div>
                     <span className="text-xs text-muted-foreground">
                       {call.createdAt?.toDate?.()?.toLocaleString('ar-EG') || 'غير محدد'}
                     </span>
                   </div>
                   <div className="text-sm space-y-1">
-                    <p><strong>من:</strong> {call.senderName || call.studentName}</p>
+                    <p><strong>من:</strong> {call.studentName}</p>
                     <p><strong>إلى:</strong> {call.teacherName}</p>
                     <p><strong>Student ID:</strong> {call.studentId}</p>
                     <p><strong>Teacher ID:</strong> {call.teacherId}</p>
